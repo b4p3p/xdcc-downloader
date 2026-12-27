@@ -340,6 +340,12 @@ pattern (red, white, blue, white at -45deg) whose width is proportional to
 bytes received, transitioning linearly over 0.3s. Below it the percentage in
 Display and the byte, speed and remaining-time figures in muted data type.
 
+### Search states
+The results panel shows one view at a time: steps (before the first search),
+loading, table, no results, error. Loading is a 32px Post Blue ring on Post
+Tint over the status text, one turn every 0.8s (3s under reduced motion). It
+is not a chevron: the chevron only ever measures bytes.
+
 ### Postmark (signature)
 A 92px circle rotated -11deg, 2px ring plus inset inner ring, condensed
 700 12px uppercase lines for network, date and state, coloured by state

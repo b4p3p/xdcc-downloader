@@ -92,8 +92,14 @@ h1, h2 { margin: 0; }
 
 /* Results */
 .results { flex: 1; min-height: 0; overflow: auto; }
-.results:empty { display: none; }
-.results:not(:empty) + .empty { display: none; }
+/* One view at a time: idle (steps), loading, results, none, error. */
+.tabpanel:not([data-view="results"]) > .results,
+.tabpanel:not([data-view="idle"]) > .welcome,
+.tabpanel:is([data-view="idle"], [data-view="results"]) > .note { display: none; }
+.note { gap: 16px; }
+.spinner { width: 32px; height: 32px; border: 3px solid var(--post-tint); border-top-color: var(--post); border-radius: 50%; animation: spin .8s linear infinite; }
+.tabpanel:not([data-view="loading"]) .spinner { display: none; }
+@keyframes spin { to { transform: rotate(1turn); } }
 .empty { flex: 1; display: grid; align-content: center; justify-items: center; gap: 6px; padding: 40px 24px; text-align: center; color: var(--mute); }
 .empty p { margin: 0; max-width: 46ch; }
 .empty-title { color: var(--ink); font-size: 17px; font-weight: 600; }
@@ -208,5 +214,6 @@ textarea:focus-visible { outline: 2px solid var(--post); outline-offset: 0; bord
 }
 @media (prefers-reduced-motion: reduce) {
   .postmark.stamp { animation: none; }
+  .spinner { animation-duration: 3s; }
   .strip i, .btn { transition: none; }
 }

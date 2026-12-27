@@ -35,7 +35,7 @@ app.on('browser-window-created', (_event, window) => {
     const send = data => window.webContents.send('update', data);
     try {
       ipcMain.removeHandler('search');
-      ipcMain.handle('search', () => ({ ok: true, results: sample }));
+      ipcMain.handle('search', async () => { await delay(1500); return { ok: true, results: sample }; });
       // Drive the real Start path so the busy state is the one users see; no worker is spawned.
       ipcMain.removeHandler('start');
       ipcMain.handle('start', () => ({ ok: true, request: sample[1], destination: DEMO_FOLDER }));
@@ -46,7 +46,8 @@ app.on('browser-window-created', (_event, window) => {
       await js(`window.downloader.destination().then(path => { destinationPath = path; setDestination(path); })`);
       await shot('idle', 1440, 900);
       await js(`document.getElementById('query').value = 'debian 12 netinst'; document.getElementById('search-form').requestSubmit()`);
-      await delay(300);
+      await shot('loading', 1440, 900);
+      await delay(1500);
       await js(`document.querySelectorAll('.result-table tbody tr')[1].click()`);
       await js(`document.getElementById('start').click()`); await delay(200);
       send({ state: 'connecting', key: 'worker.connecting', params: { host: 'irc.abjects.net' }, message: 'Connessione a irc.abjects.net…' });

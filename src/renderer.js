@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const api = window.downloader;
 const format = bytes => (Number(bytes || 0) / 1048576).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' MB';
 const locale = () => (i18n.getLanguage() === 'it' ? 'it-IT' : 'en-US');
-let messageKey = null, messageParams = {}, searchDone = false;
+let messageKey = null, messageParams = {};
 let busy = false, state = 'idle', shipment = null, parseTimer = null, received = 0, total = 0, speed = 0;
 
 function storedLanguage() { try { return localStorage.getItem('lang'); } catch { return null; } }
@@ -17,7 +17,8 @@ function applyLanguage(lang) {
   document.querySelectorAll('[data-lang]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === i18n.getLanguage())));
   api.setLanguage(i18n.getLanguage());
   $('log').dataset.empty = i18n.t('env.logEmpty');
-  if (searchDone) { renderResults(); setSearchStatus(); } else $('search-status').textContent = i18n.t('search.idle');
+  if (searchView === 'results') renderResults();
+  setSearchView(searchView, searchError);
   if (messageKey) $('message').textContent = i18n.t(messageKey, messageParams);
   showShipment(shipment);
   setState(state, false);
@@ -174,26 +175,29 @@ tabs.forEach((tab, index) => {
 });
 document.querySelectorAll('[data-lang]').forEach(button => { button.onclick = () => { storeLanguage(button.dataset.lang); applyLanguage(button.dataset.lang); }; });
 
-let searchCount = 0;
-function setSearchStatus() {
-  $('search-status').textContent = searchCount
-    ? `${i18n.t('search.count', { count: searchCount.toLocaleString(locale()) })}. ${i18n.t('search.hint')}${searchCount >= 500 ? ' ' + i18n.t('search.many') : ''}`
-    : i18n.t('search.empty');
+let searchView = 'idle', searchError = '';
+function setSearchView(view, error = '') {
+  searchView = view; searchError = error;
+  $('panel-search').dataset.view = view;
+  const count = searchResults.length;
+  $('search-status').textContent = view === 'idle' ? i18n.t('search.idle')
+    : view === 'results' ? `${i18n.t('search.count', { count: count.toLocaleString(locale()) })}. ${i18n.t('search.hint')}${count >= 500 ? ' ' + i18n.t('search.many') : ''}`
+    : '';
+  $('results-note-text').textContent = view === 'loading' ? i18n.t('search.loading') : view === 'none' ? i18n.t('search.empty') : error;
 }
 $('search-form').onsubmit = async event => {
   event.preventDefault();
   selectTab($('tab-search'));
   $('search-button').disabled = true;
   $('query').disabled = true;
-  $('search-status').textContent = i18n.t('search.loading');
-  $('results').replaceChildren();
+  setSearchView('loading');
   try {
     const response = await api.search($('query').value);
     if (!response.ok) throw new Error(response.message);
-    searchResults = response.results; searchCount = searchResults.length; selectedResult = null; searchDone = true;
-    setSearchStatus();
+    searchResults = response.results; selectedResult = null;
     renderResults();
-  } catch (error) { $('search-status').textContent = error.message; }
+    setSearchView(searchResults.length ? 'results' : 'none');
+  } catch (error) { setSearchView('error', error.message); }
   finally { $('search-button').disabled = false; $('query').disabled = false; }
 };
 

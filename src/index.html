@@ -41,13 +41,17 @@
 
 <main class="desk">
   <section class="panel work">
-    <div id="panel-search" role="tabpanel" aria-labelledby="tab-search" class="tabpanel">
+    <div id="panel-search" role="tabpanel" aria-labelledby="tab-search" class="tabpanel" data-view="idle">
       <div class="panel-head">
         <h1 data-i18n="results.caption">Risultati XDCC.eu</h1>
         <p id="search-status" class="meta" role="status">Scrivi il nome di un file.</p>
       </div>
       <div id="results" class="results"></div>
-      <div id="results-empty" class="empty">
+      <div id="results-note" class="empty note" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <p id="results-note-text" class="empty-title"></p>
+      </div>
+      <div id="results-empty" class="empty welcome">
         <p class="empty-title" data-i18n="app.tagline">Cerca un file oppure incolla i dati del download.</p>
         <ol class="steps">
           <li><strong data-i18n="step1.title">Cerca</strong><span data-i18n="step1.text">Scrivi il nome del file nella barra in alto.</span></li>
