@@ -24,13 +24,14 @@ CtcpParser.prototype.fileInfoBuilder = function (parts, resume) {
   }
   const info = originalBuilder.call(this, parts, resume);
   if (path.dirname(path.resolve(info.filePath)) !== path.resolve(this.path)) throw new Error(t('err.filePath'));
+  offered = true;
   return info;
 };
 const send = data => { if (process.connected) process.send(data); };
 let client;
 let finished = false;
-let downloading = false;
-const QUEUE = /queued|queue position|position in.*queue|coda/i;
+let offered = false;
+const QUEUE = /queued|queue position|position in.*queue|\bcoda\b|(?:\d|\bnext) in line\b|being prepared/i;
 process.on('uncaughtException', error => finish({ state: 'error', message: error.message }));
 process.on('unhandledRejection', error => finish({ state: 'error', message: String(error?.message || error) }));
 function finish(data, code = 0) {
@@ -40,19 +41,25 @@ function finish(data, code = 0) {
   setTimeout(() => process.exit(code), 150);
   if (client) client.quit();
 }
-process.once('message', ({ request: r, destination, language }) => {
+process.once('message', ({ request: r, destination, language, timeout = 120 }) => {
   setLanguage(language);
   try {
-    client = new XDCC({ host: r.host, port: r.port, chan: [r.channel], nickname: 'XDCCDownloader', randomizeNick: true, path: destination, tls: { enable: r.secure, rejectUnauthorized: true }, retry: 0, timeout: 120, botNameMatch: true, queue: QUEUE });
+    client = new XDCC({ host: r.host, port: r.port, chan: [r.channel], nickname: 'XDCCDownloader', randomizeNick: true, path: destination, tls: { enable: r.secure, rejectUnauthorized: true }, retry: 0, timeout, botNameMatch: true });
     send({ state: 'connecting', key: 'worker.connecting', params: { host: r.host }, message: t('worker.connecting', { host: r.host }) });
     client.on('error', error => finish({ state: 'error', message: String(error.message || error) }));
     client.on('debug', message => send({ log: String(message) }));
-    client.on('notice', event => send({ log: `${event.nick || 'Server'}: ${event.message || ''}` }));
     const fromBot = event => event.nick?.toLowerCase() === r.bot.toLowerCase();
-    // Surface queue notices as a state so the window can show the parcel waiting at the bot.
-    const queueNotice = event => { if (fromBot(event) && !downloading && QUEUE.test(event.message || '')) send({ state: 'queued', message: `${event.nick}: ${event.message}` }); };
-    client.on('notice', queueNotice);
-    client.on('message', event => { if (fromBot(event)) { send({ log: `${event.nick}: ${event.message || ''}` }); queueNotice(event); } });
+    // irc-framework emits 'message' for notices too, so this one listener covers both.
+    client.on('message', event => {
+      // Bots announce every new pack to the channel: only messages addressed to us matter.
+      if (/^[#&+!]/.test(event.target || '')) return;
+      if (event.type !== 'notice' && !fromBot(event)) return;
+      const text = `${event.nick || 'Server'}: ${event.message || ''}`;
+      if (!fromBot(event) || offered || !QUEUE.test(event.message || '')) { send({ log: text }); return; }
+      // Done here rather than through xdccJS's queue option, which also matches channel messages.
+      for (const job of client.candidates) job.timeout.clear();
+      send({ state: 'queued', message: text });
+    });
     client.once('ready', async () => {
       send({ state: 'waiting', key: 'worker.waiting', params: { bot: r.bot, pack: r.pack }, message: t('worker.waiting', { bot: r.bot, pack: r.pack }) });
       try {
@@ -63,7 +70,6 @@ process.once('message', ({ request: r, destination, language }) => {
     });
     let lastTime = Date.now(), lastReceived = 0;
     client.on('downloading', (file, received, percentage) => {
-      downloading = true;
       const now = Date.now();
       if (now - lastTime < 250) return;
       const speed = Math.max(0, (received - lastReceived) * 1000 / (now - lastTime));
