@@ -51,12 +51,15 @@ h1, h2 { margin: 0; }
 .brand { display: flex; align-items: center; gap: 10px; font: 700 19px/1 var(--label); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .brand-stamp { display: grid; place-items: center; width: 32px; height: 36px; background: var(--panel); color: var(--red); border-radius: 2px; outline: 2px dashed var(--on-post); outline-offset: -5px; }
 .brand-stamp svg { width: 18px; height: 18px; stroke-width: 2.4; }
-.search { position: relative; display: flex; flex: 1 1 360px; max-width: 720px; }
+.search { position: relative; display: flex; flex: 1 1 360px; max-width: 720px; border-radius: var(--radius); }
+/* Field and button are one control: the ring goes around both, or the button would cut it. */
+.search:has(input:focus-visible) { outline: 2px solid var(--on-post); outline-offset: 2px; }
 .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--mute); pointer-events: none; }
 .search input { flex: 1; min-width: 0; height: 40px; padding: 0 14px 0 40px; border: 0; border-radius: var(--radius) 0 0 var(--radius); background: var(--panel); color: var(--ink); font: 15px var(--sans); }
 .search input::placeholder { color: #5b6986; }
-.search input:focus-visible { outline: 2px solid var(--on-post); outline-offset: 2px; }
-.search input::-webkit-search-cancel-button { filter: grayscale(1); }
+.search input:focus-visible { outline: none; }
+.search input::-webkit-search-cancel-button { appearance: none; width: 18px; height: 18px; margin-left: 10px; background: var(--mute); cursor: pointer; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='m6.5 6.5 11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E") center / contain no-repeat; }
+.search input::-webkit-search-cancel-button:hover { background: var(--ink); }
 .tabs { display: flex; gap: 4px; }
 .tabs button { height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius); background: none; color: var(--on-post-mute); font: 600 14px var(--sans); cursor: pointer; }
 .tabs button:hover { color: var(--on-post); background: rgba(255, 255, 255, .08); }
@@ -71,7 +74,7 @@ h1, h2 { margin: 0; }
 .btn:disabled { cursor: default; opacity: .45; }
 .btn-send { border-radius: 0 var(--radius) var(--radius) 0; background: var(--red); color: #fff; padding: 0 22px; }
 .btn-send:hover:not(:disabled) { background: var(--red-deep); }
-.btn-send:focus-visible { outline-color: var(--on-post); }
+.btn-send:focus-visible { outline-color: var(--on-post); outline-offset: -5px; }
 .btn-primary { background: var(--post); color: var(--on-post); flex: 1; }
 .btn-primary:hover:not(:disabled) { background: var(--post-deep); }
 .btn-ghost { background: var(--panel); color: var(--ink); border: 1px solid var(--rule); }

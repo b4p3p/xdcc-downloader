@@ -312,7 +312,7 @@ segmented control with a 35% white hairline; the pressed segment inverts to
 white with blue condensed text.
 
 ### Inputs / Fields
-- **Search:** white, borderless on the blue bar, 40px, leading search icon, 15px text.
+- **Search:** white, borderless on the blue bar, 40px, leading search icon, 15px text, drawn clear icon. Focus rings field and button together; the button alone takes an inset white outline.
 - **Request textarea:** letterhead fill, blue-grey rule border, mono 14px/1.7, red caret; focus swaps the border and a flush 2px outline to post blue.
 - **Validation line:** 13px 600 with a 16px check or alert icon, green when valid, red when not.
 
